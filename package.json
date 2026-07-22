@@ -1,0 +1,19 @@
+{
+  "name": "ai-prompt-web-app",
+  "version": "1.0.0",
+  "description": "Node.js HTTP Server based AI Prompt Web Application using Groq AI API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "nodejs",
+    "ai",
+    "groq",
+    "http-server",
+    "prompt"
+  ],
+  "author": "",
+  "license": "ISC"
+}

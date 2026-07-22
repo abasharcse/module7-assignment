@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="AI Prompt Web Application powered by Groq AI — Ask anything and get intelligent answers instantly."
+    />
+    <title>AI Prompt Studio | Powered by Groq</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ─── CSS Reset & Root Variables ─────────────────────────── */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --bg-deep: #060b18;
+        --bg-surface: #0d1526;
+        --bg-card: rgba(255, 255, 255, 0.04);
+        --bg-card-hover: rgba(255, 255, 255, 0.07);
+        --border-subtle: rgba(255, 255, 255, 0.08);
+        --border-accent: rgba(99, 179, 237, 0.35);
+
+        --accent-blue: #63b3ed;
+        --accent-cyan: #76e4f7;
+        --accent-purple: #b794f4;
+        --accent-pink: #f687b3;
+
+        --grad-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --grad-btn: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        --grad-btn-hover: linear-gradient(135deg, #43e5fc 0%, #4facfe 100%);
+        --grad-result: linear-gradient(
+          135deg,
+          rgba(102, 126, 234, 0.15) 0%,
+          rgba(118, 75, 162, 0.15) 100%
+        );
+
+        --text-primary: #f0f4ff;
+        --text-secondary: #94a3b8;
+        --text-muted: #4a5568;
+
+        --radius-sm: 8px;
+        --radius-md: 16px;
+        --radius-lg: 24px;
+        --radius-xl: 32px;
+
+        --shadow-glow: 0 0 60px rgba(99, 179, 237, 0.12);
+        --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+        --shadow-btn: 0 4px 24px rgba(79, 172, 254, 0.4);
+        --shadow-btn-hover: 0 8px 32px rgba(79, 172, 254, 0.6);
+
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      /* ─── Base Styles ─────────────────────────────────────────── */
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: "Outfit", sans-serif;
+        background-color: var(--bg-deep);
+        color: var(--text-primary);
+        min-height: 100vh;
+        overflow-x: hidden;
+        position: relative;
+      }
+
+      /* ─── Animated Background ─────────────────────────────────── */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(
+            ellipse 80% 60% at 20% 10%,
+            rgba(102, 126, 234, 0.12) 0%,
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse 60% 50% at 80% 80%,
+            rgba(118, 75, 162, 0.1) 0%,
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse 40% 40% at 50% 50%,
+            rgba(76, 172, 254, 0.05) 0%,
+            transparent 70%
+          );
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* Floating orbs */
+      body::after {
+        content: "";
+        position: fixed;
+        width: 600px;
+        height: 600px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(102, 126, 234, 0.06) 0%,
+          transparent 70%
+        );
+        top: -200px;
+        right: -200px;
+        pointer-events: none;
+        z-index: 0;
+        animation: floatOrb 8s ease-in-out infinite;
+      }
+
+      @keyframes floatOrb {
+        0%,
+        100% {
+          transform: translate(0, 0) scale(1);
+        }
+        50% {
+          transform: translate(-30px, 30px) scale(1.05);
+        }
+      }
+
+      /* ─── Layout ──────────────────────────────────────────────── */
+      .container {
+        position: relative;
+        z-index: 1;
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 40px 24px 80px;
+      }
+
+      /* ─── Header ──────────────────────────────────────────────── */
+      header {
+        text-align: center;
+        margin-bottom: 48px;
+        animation: slideDown 0.7s cubic-bezier(0.4, 0, 0.2, 1) both;
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(79, 172, 254, 0.1);
+        border: 1px solid rgba(79, 172, 254, 0.25);
+        border-radius: 100px;
+        padding: 6px 16px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--accent-cyan);
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+      }
+
+      .badge::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent-cyan);
+        box-shadow: 0 0 8px var(--accent-cyan);
+        animation: pulse 2s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.5;
+          transform: scale(0.8);
+        }
+      }
+
+      h1 {
+        font-size: clamp(2.2rem, 5vw, 3.5rem);
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -1px;
+        background: linear-gradient(
+          135deg,
+          #f0f4ff 0%,
+          #a5b4fc 40%,
+          #76e4f7 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 16px;
+      }
+
+      .subtitle {
+        font-size: 1.05rem;
+        color: var(--text-secondary);
+        font-weight: 400;
+        max-width: 480px;
+        margin: 0 auto;
+        line-height: 1.6;
+      }
+
+      /* ─── Card ────────────────────────────────────────────────── */
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-xl);
+        padding: 40px;
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        box-shadow: var(--shadow-card), var(--shadow-glow);
+        animation: fadeUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both;
+        transition: var(--transition);
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* ─── Form ────────────────────────────────────────────────── */
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .form-label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+
+      .form-label span {
+        color: var(--accent-cyan);
+      }
+
+      .textarea-wrapper {
+        position: relative;
+      }
+
+      textarea#prompt {
+        width: 100%;
+        min-height: 160px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1.5px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        color: var(--text-primary);
+        font-family: "Outfit", sans-serif;
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.65;
+        padding: 18px 20px;
+        resize: vertical;
+        transition: var(--transition);
+        outline: none;
+      }
+
+      textarea#prompt::placeholder {
+        color: var(--text-muted);
+      }
+
+      textarea#prompt:focus {
+        border-color: var(--border-accent);
+        background: rgba(99, 179, 237, 0.04);
+        box-shadow: 0 0 0 4px rgba(99, 179, 237, 0.08),
+          inset 0 0 20px rgba(99, 179, 237, 0.03);
+      }
+
+      .char-count {
+        position: absolute;
+        bottom: 12px;
+        right: 16px;
+        font-size: 11px;
+        color: var(--text-muted);
+        pointer-events: none;
+        transition: color 0.2s;
+      }
+
+      /* ─── Model Selector ──────────────────────────────────────── */
+      .model-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .model-label {
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+      }
+
+      .model-chips {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .model-chip {
+        padding: 5px 14px;
+        border-radius: 100px;
+        border: 1.5px solid var(--border-subtle);
+        background: transparent;
+        color: var(--text-secondary);
+        font-family: "Outfit", sans-serif;
+        font-size: 0.8rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: var(--transition);
+      }
+
+      .model-chip:hover,
+      .model-chip.active {
+        border-color: var(--accent-blue);
+        color: var(--accent-blue);
+        background: rgba(99, 179, 237, 0.08);
+      }
+
+      /* ─── Submit Button ───────────────────────────────────────── */
+      .btn-submit {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        padding: 16px 32px;
+        background: var(--grad-btn);
+        border: none;
+        border-radius: var(--radius-md);
+        color: #060b18;
+        font-family: "Outfit", sans-serif;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        letter-spacing: 0.3px;
+        box-shadow: var(--shadow-btn);
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .btn-submit::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--grad-btn-hover);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .btn-submit:hover::before {
+        opacity: 1;
+      }
+
+      .btn-submit:hover {
+        box-shadow: var(--shadow-btn-hover);
+        transform: translateY(-2px);
+      }
+
+      .btn-submit:active {
+        transform: translateY(0);
+        box-shadow: var(--shadow-btn);
+      }
+
+      .btn-submit svg {
+        position: relative;
+        z-index: 1;
+        transition: transform 0.3s ease;
+      }
+
+      .btn-submit:hover svg {
+        transform: translateX(3px);
+      }
+
+      .btn-text {
+        position: relative;
+        z-index: 1;
+      }
+
+      /* Loading state */
+      .btn-submit.loading .btn-text {
+        opacity: 0;
+      }
+
+      .btn-submit.loading::after {
+        content: "";
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        border: 2.5px solid rgba(6, 11, 24, 0.3);
+        border-top-color: #060b18;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* ─── Divider ─────────────────────────────────────────────── */
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin: 8px 0;
+      }
+
+      .divider::before,
+      .divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border-subtle);
+      }
+
+      .divider-text {
+        font-size: 11px;
+        color: var(--text-muted);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        font-weight: 500;
+      }
+
+      /* ─── Result Section ──────────────────────────────────────── */
+      .result-section {
+        margin-top: 32px;
+        animation: fadeUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.4s both;
+      }
+
+      .result-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .result-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: var(--radius-sm);
+        background: var(--grad-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
+      }
+
+      .result-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .result-meta {
+        margin-left: auto;
+        font-size: 11px;
+        color: var(--text-muted);
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border-subtle);
+        border-radius: 100px;
+        padding: 3px 10px;
+      }
+
+      .result-box {
+        background: var(--grad-result);
+        border: 1px solid rgba(102, 126, 234, 0.2);
+        border-radius: var(--radius-md);
+        padding: 24px 28px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .result-box::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--grad-primary);
+        border-radius: 2px 2px 0 0;
+      }
+
+      .result-text {
+        font-size: 1rem;
+        line-height: 1.75;
+        color: var(--text-primary);
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      /* Placeholder result */
+      .result-placeholder {
+        text-align: center;
+        padding: 32px;
+        color: var(--text-muted);
+      }
+
+      .result-placeholder-icon {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+        opacity: 0.5;
+      }
+
+      .result-placeholder p {
+        font-size: 0.9rem;
+      }
+
+      /* ─── Error State ─────────────────────────────────────────── */
+      .error-box {
+        background: rgba(245, 101, 101, 0.08);
+        border: 1px solid rgba(245, 101, 101, 0.25);
+        border-radius: var(--radius-md);
+        padding: 16px 20px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        color: #fc8181;
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+
+      .error-box-icon {
+        font-size: 1.2rem;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      /* ─── Footer ──────────────────────────────────────────────── */
+      footer {
+        text-align: center;
+        margin-top: 48px;
+        color: var(--text-muted);
+        font-size: 0.82rem;
+        animation: fadeUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.6s both;
+      }
+
+      footer a {
+        color: var(--accent-blue);
+        text-decoration: none;
+      }
+
+      footer a:hover {
+        text-decoration: underline;
+      }
+
+      /* ─── Scrollbar ───────────────────────────────────────────── */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg-deep);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border-subtle);
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.15);
+      }
+
+      /* ─── Responsive ──────────────────────────────────────────── */
+      @media (max-width: 600px) {
+        .card {
+          padding: 28px 22px;
+          border-radius: var(--radius-lg);
+        }
+
+        .container {
+          padding: 28px 16px 60px;
+        }
+
+        h1 {
+          font-size: 2rem;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <header>
+        <div class="badge">Groq AI Powered</div>
+        <h1>AI Prompt Studio</h1>
+        <p class="subtitle">
+          Ask anything and receive intelligent, blazing-fast AI responses
+          powered by Groq's LPU™ technology.
+        </p>
+      </header>
+
+      <!-- Prompt Card -->
+      <div class="card">
+        <form id="promptForm" action="/ai" method="POST">
+          <!-- Textarea -->
+          <div>
+            <label class="form-label" for="prompt">
+              Your Prompt <span>✦</span>
+            </label>
+            <div class="textarea-wrapper">
+              <textarea
+                id="prompt"
+                name="prompt"
+                placeholder="e.g. Explain quantum computing in simple terms, or Write a poem about the stars..."
+                required
+                maxlength="4000"
+              ></textarea>
+              <span class="char-count" id="charCount">0 / 4000</span>
+            </div>
+          </div>
+
+          <!-- Model selector -->
+          <div class="model-row">
+            <span class="model-label">Model:</span>
+            <div class="model-chips">
+              <button
+                type="button"
+                class="model-chip active"
+                data-model="llama-3.3-70b-versatile"
+                id="chip-llama"
+                onclick="selectModel(this)"
+              >
+                Llama 3.3 70B
+              </button>
+              <button
+                type="button"
+                class="model-chip"
+                data-model="mixtral-8x7b-32768"
+                id="chip-mixtral"
+                onclick="selectModel(this)"
+              >
+                Mixtral 8x7B
+              </button>
+              <button
+                type="button"
+                class="model-chip"
+                data-model="gemma2-9b-it"
+                id="chip-gemma"
+                onclick="selectModel(this)"
+              >
+                Gemma2 9B
+              </button>
+            </div>
+            <input
+              type="hidden"
+              name="model"
+              id="selectedModel"
+              value="llama-3.3-70b-versatile"
+            />
+          </div>
+
+          <!-- Submit -->
+          <button type="submit" class="btn-submit" id="submitBtn">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+            <span class="btn-text">Generate AI Response</span>
+          </button>
+        </form>
+
+        <!-- Divider -->
+        <div class="divider" style="margin-top: 32px">
+          <span class="divider-text">AI Response</span>
+        </div>
+
+        <!-- Result Section -->
+        <div class="result-section">
+          <div class="result-header">
+            <div class="result-icon">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="white"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="10"></circle>
+                <path
+                  d="M12 16v-4M12 8h.01"
+                ></path>
+              </svg>
+            </div>
+            <span class="result-title">Generated Response</span>
+            <span class="result-meta" id="responseMeta">Awaiting input</span>
+          </div>
+
+          <!-- Result Content -->
+          <div id="resultContainer">
+            __RESULT__
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer>
+        <p>
+          Built with Node.js &amp; Groq AI &bull; Module 7 Assignment &bull;
+          <a
+            href="https://console.groq.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Groq Console</a
+          >
+        </p>
+      </footer>
+    </div>
+
+    <script>
+      // ── Model chip selection ──────────────────────────────────
+      function selectModel(chip) {
+        document
+          .querySelectorAll(".model-chip")
+          .forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        document.getElementById("selectedModel").value =
+          chip.dataset.model;
+      }
+
+      // ── Character counter ─────────────────────────────────────
+      const textarea = document.getElementById("prompt");
+      const charCount = document.getElementById("charCount");
+
+      textarea.addEventListener("input", () => {
+        const len = textarea.value.length;
+        charCount.textContent = `${len} / 4000`;
+        charCount.style.color =
+          len > 3800
+            ? "#fc8181"
+            : len > 3200
+            ? "#f6ad55"
+            : "var(--text-muted)";
+      });
+
+      // ── Loading state on submit ───────────────────────────────
+      document
+        .getElementById("promptForm")
+        .addEventListener("submit", function () {
+          const btn = document.getElementById("submitBtn");
+          btn.classList.add("loading");
+          btn.disabled = true;
+        });
+
+      // ── Render result placeholder if no result yet ────────────
+      (function renderPlaceholder() {
+        const container = document.getElementById("resultContainer");
+        if (!container) return;
+        const html = container.innerHTML.trim();
+        // If server hasn't replaced __RESULT__, show placeholder
+        if (html === "__RESULT__" || html === "") {
+          container.innerHTML = `
+            <div class="result-placeholder">
+              <div class="result-placeholder-icon">✦</div>
+              <p>Your AI-generated response will appear here…</p>
+            </div>`;
+        }
+      })();
+    </script>
+  </body>
+</html>
